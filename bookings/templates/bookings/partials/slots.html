@@ -1,7 +1,16 @@
-<h3 style="font-size: var(--step-0); margin-top: var(--space-2)">{{ day|date:"l j F" }}</h3>
+<h3 class="slots-day">{{ day|date:"l j F" }}</h3>
 {% if slots %}
-<div class="slots" role="radiogroup" aria-label="Times on {{ day|date:'l j F' }}">
-  {% for slot in slots %}
+{% for part, part_slots in slot_groups %}
+<p class="slots-part">{{ part }}</p>
+{% if mode == "link" %}
+<ul class="slots" aria-label="{{ part }} times on {{ day|date:'l j F' }}">
+  {% for slot in part_slots %}
+  <li><a class="slot-link" href="{% url 'bookings:book' %}?service={{ service.slug }}&start={{ slot.isoformat|urlencode }}#details-step">{{ slot|time:"H:i" }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="slots" role="radiogroup" aria-label="{{ part }} times on {{ day|date:'l j F' }}">
+  {% for slot in part_slots %}
   <label class="slot">
     <input type="radio" name="start" value="{{ slot.isoformat }}" required
            data-label="{{ slot|date:'D j M' }}, {{ slot|time:'H:i' }}"
@@ -10,6 +19,9 @@
   </label>
   {% endfor %}
 </div>
+{% endif %}
+{% endfor %}
+{% if mode == "link" %}<p class="small muted" style="margin-top: var(--space-2)">Pick a time, then add your details to confirm. It takes under a minute.</p>{% endif %}
 {% else %}
 <p class="slots-empty">No free times on this day. Try another day.</p>
 {% endif %}

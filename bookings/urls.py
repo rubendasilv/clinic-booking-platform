@@ -12,6 +12,7 @@ urlpatterns = [
     path("book/", views.book, name="book"),
     path("book/days/", views.days_partial, name="days"),
     path("book/slots/", views.slots_partial, name="slots"),
+    path("book/calendar/", views.calendar_partial, name="calendar"),
     path("booking/<str:token>/confirmed/", views.success, name="success"),
     path("booking/<str:token>/", views.manage, name="manage"),
     path("payments/stripe/webhook/", views.stripe_webhook, name="stripe_webhook"),

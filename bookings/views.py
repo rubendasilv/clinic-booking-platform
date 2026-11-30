@@ -1,5 +1,6 @@
+import calendar as pycal
 import logging
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
@@ -14,7 +15,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from . import actions, analytics, payments
 from .forms import BookingForm, RescheduleForm
 from .models import Booking, OpeningHours, Product, Service
-from .slots import available_slots, upcoming_days
+from .slots import available_slots, bookable_window, opening_for, upcoming_days
 from .tokens import make_manage_token, read_manage_token
 
 logger = logging.getLogger(__name__)
@@ -33,15 +34,44 @@ def _grouped_services():
 # --- Public pages ---
 
 
+def _from_price(services):
+    prices = [s.price for s in services if s.price]
+    return min(prices) if prices else None
+
+
+def _next_free_slot(service):
+    """Earliest bookable start time for a service in the next two weeks, or None."""
+    if service is None:
+        return None
+    for day, count, _is_open in upcoming_days(service, count=14):
+        if count:
+            slots = available_slots(service, day)
+            if slots:
+                return slots[0]
+    return None
+
+
 def home(request):
+    groups = _grouped_services()
+    by_key = {g["key"]: g["services"] for g in groups}
+    tattoo = by_key.get(Service.Category.TATTOO, [])
+    hair = by_key.get(Service.Category.HAIR, [])
+    consultation = Service.objects.filter(
+        is_active=True, category=Service.Category.CONSULTATION
+    ).first()
     return render(
         request,
         "bookings/home.html",
         {
-            "groups": _grouped_services(),
-            "consultation": Service.objects.filter(
-                is_active=True, category=Service.Category.CONSULTATION
-            ).first(),
+            "consultation": consultation,
+            "groups": groups,
+            "cal": _month_calendar(consultation) if consultation else None,
+            "next_slot": _next_free_slot(consultation),
+            "tattoo_sizes": [s for s in tattoo if s.slug.startswith("tattoo-")],
+            "tattoo_other": [s for s in tattoo if not s.slug.startswith("tattoo-")],
+            "tattoo_from": _from_price(tattoo),
+            "hair": hair,
+            "hair_from": _from_price(hair),
             "hours": OpeningHours.objects.all(),
         },
     )
@@ -114,15 +144,78 @@ def book(request):
     elif request.method == "POST" and form.cleaned_data.get("service"):
         service = form.cleaned_data["service"]
 
+    selected_start = request.POST.get("start") or request.GET.get("start", "")
     context = {
         "form": form,
         "groups": _grouped_services(),
         "service": service,
-        "selected_start": request.POST.get("start", ""),
+        "selected_start": selected_start,
+        "selected_label": _slot_label(selected_start),
     }
     if service:
-        context["days"] = upcoming_days(service)
+        context["cal"] = _month_calendar(service, _parse_month(selected_start[:7]), selected_start)
     return render(request, "bookings/book.html", context)
+
+
+def _parse_start(value):
+    """An ISO start time as an aware datetime, or None."""
+    try:
+        dt = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+    return timezone.make_aware(dt) if timezone.is_naive(dt) else dt
+
+
+def _slot_label(value):
+    """'Tue 2 Dec, 10:00' for an ISO start time, or '' if it isn't one."""
+    dt = _parse_start(value)
+    return timezone.localtime(dt).strftime("%a %-d %b, %H:%M") if dt else ""
+
+
+def _parse_month(value):
+    """First day of the month from 'YYYY-MM', or None."""
+    try:
+        year, month = (int(x) for x in value.split("-")[:2])
+        return date(year, month, 1)
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def _month_calendar(service, month=None, selected=""):
+    """A month grid (Monday first) of bookable days for the calendar picker."""
+    earliest, last_day = bookable_window()
+    first_ok, last_ok = earliest.date(), last_day
+    if month is None:
+        # open on the month of the first day with a free time
+        month = first_ok.replace(day=1)
+        for day, count, _ in upcoming_days(service, count=31):
+            if count:
+                month = day.replace(day=1)
+                break
+    month = max(month, first_ok.replace(day=1))
+    weeks = []
+    for week in pycal.Calendar(firstweekday=0).monthdatescalendar(month.year, month.month):
+        row = []
+        for day in week:
+            cell = {"date": day, "in_month": day.month == month.month, "count": 0, "state": "out"}
+            if cell["in_month"] and first_ok <= day <= last_ok:
+                if opening_for(day)[0] is None:
+                    cell["state"] = "closed"
+                else:
+                    cell["count"] = len(available_slots(service, day))
+                    cell["state"] = "free" if cell["count"] else "full"
+            row.append(cell)
+        weeks.append(row)
+    prev_month = (month - timedelta(days=1)).replace(day=1)
+    next_month = (month + timedelta(days=32)).replace(day=1)
+    sel = _parse_start(selected)
+    return {
+        "month": month,
+        "weeks": weeks,
+        "prev": prev_month if prev_month >= first_ok.replace(day=1) else None,
+        "next": next_month if next_month <= last_ok else None,
+        "selected_day": timezone.localtime(sel).date() if sel else None,
+    }
 
 
 @require_GET
@@ -137,9 +230,33 @@ def days_partial(request):
 
 
 @require_GET
+def calendar_partial(request):
+    """HTMX: month calendar for the chosen service. mode=link sends a picked time to /book/."""
+    service = _service_from_request(request)
+    mode = "link" if request.GET.get("mode") == "link" else "form"
+    selected = request.GET.get("selected", "")
+    return render(
+        request,
+        "bookings/partials/calendar.html",
+        {
+            "service": service,
+            "mode": mode,
+            "selected": selected,
+            "cal": _month_calendar(service, _parse_month(request.GET.get("month")), selected),
+        },
+    )
+
+
+def _service_from_request(request):
+    value = request.GET.get("service", "")
+    lookup = {"pk": value} if value.isdigit() else {"slug": value}
+    return get_object_or_404(Service, is_active=True, **lookup)
+
+
+@require_GET
 def slots_partial(request):
     """HTMX: free times for one service on one day."""
-    service = get_object_or_404(Service, pk=request.GET.get("service"), is_active=True)
+    service = _service_from_request(request)
     day = _parse_day(request.GET.get("date"))
     if day is None:
         return HttpResponseBadRequest("Pick a valid date.")
@@ -147,10 +264,27 @@ def slots_partial(request):
     if request.GET.get("token"):
         exclude = _booking_from_token(request.GET["token"])
     slots = available_slots(service, day, exclude_booking=exclude)
+    slot_groups = []
+    for label, until in (("Morning", 12), ("Afternoon", 17), ("Evening", 24)):
+        in_part = [
+            s
+            for s in slots
+            if timezone.localtime(s).hour < until
+            and not any(s in group for _, group in slot_groups)
+        ]
+        if in_part:
+            slot_groups.append((label, in_part))
     return render(
         request,
         "bookings/partials/slots.html",
-        {"service": service, "day": day, "slots": slots, "selected": request.GET.get("selected")},
+        {
+            "service": service,
+            "day": day,
+            "slots": slots,
+            "slot_groups": slot_groups,
+            "selected": request.GET.get("selected"),
+            "mode": "link" if request.GET.get("mode") == "link" else "form",
+        },
     )
 
 
