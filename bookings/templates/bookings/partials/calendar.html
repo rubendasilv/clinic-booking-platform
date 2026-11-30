@@ -1,0 +1,40 @@
+{% url 'bookings:calendar' as cal_url %}{% url 'bookings:slots' as slots_url %}
+<div class="calendar" id="calendar">
+  <div class="cal-head">
+    {% if cal.prev %}
+    <button type="button" class="cal-nav" hx-get="{{ cal_url }}?service={{ service.pk }}&mode={{ mode }}&month={{ cal.prev|date:'Y-m' }}" hx-target="#calendar" hx-swap="outerHTML" aria-label="Previous month">‹</button>
+    {% else %}<span class="cal-nav" aria-hidden="true"></span>{% endif %}
+    <p class="cal-month" id="cal-month-{{ mode }}">{{ cal.month|date:"F Y" }}</p>
+    {% if cal.next %}
+    <button type="button" class="cal-nav" hx-get="{{ cal_url }}?service={{ service.pk }}&mode={{ mode }}&month={{ cal.next|date:'Y-m' }}" hx-target="#calendar" hx-swap="outerHTML" aria-label="Next month">›</button>
+    {% else %}<span class="cal-nav" aria-hidden="true"></span>{% endif %}
+  </div>
+
+  <div class="cal-grid" role="group" aria-labelledby="cal-month-{{ mode }}">
+    {% for name in "MTWTFSS" %}<span class="cal-dow" aria-hidden="true">{{ name }}</span>{% endfor %}
+    {% for week in cal.weeks %}{% for c in week %}
+      {% if not c.in_month %}
+      <span class="cal-day cal-pad" aria-hidden="true"></span>
+      {% elif c.state == "free" %}
+      <button type="button" class="cal-day cal-free"
+              aria-pressed="{% if c.date == cal.selected_day %}true{% else %}false{% endif %}"
+              hx-get="{{ slots_url }}?service={{ service.pk }}&date={{ c.date|date:'Y-m-d' }}&mode={{ mode }}{% if selected %}&selected={{ selected|urlencode }}{% endif %}"
+              hx-target="#slot-picker" hx-indicator="#slots-loading"
+              {% if c.date == cal.selected_day %}hx-trigger="click, load"{% endif %}
+              aria-label="{{ c.date|date:'l j F' }}, {{ c.count }} time{{ c.count|pluralize }} free">
+        {{ c.date|date:"j" }}<small>{{ c.count }} free</small>
+      </button>
+      {% else %}
+      <span class="cal-day cal-{{ c.state }}" aria-label="{{ c.date|date:'l j F' }}, {% if c.state == 'full' %}fully booked{% elif c.state == 'closed' %}closed{% else %}not bookable{% endif %}">
+        {{ c.date|date:"j" }}{% if c.state == "full" %}<small>Full</small>{% endif %}
+      </span>
+      {% endif %}
+    {% endfor %}{% endfor %}
+  </div>
+  <p class="cal-key small muted"><span class="key key-free"></span> Times free <span class="key key-full"></span> Fully booked or closed</p>
+
+  <p class="loading-hint" id="slots-loading">Loading times…</p>
+  <div id="slot-picker" aria-live="polite">
+    {% if not cal.selected_day %}<p class="muted">Pick a highlighted day to see times.</p>{% endif %}
+  </div>
+</div>

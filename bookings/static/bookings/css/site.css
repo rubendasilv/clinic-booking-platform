@@ -366,3 +366,44 @@ fieldset.step { border: 0; padding: 0; margin: 0 0 var(--space-4); min-width: 0;
 
 .product { background: var(--surface); border: 1px solid var(--mist); border-top: 1px solid var(--mist); border-radius: var(--radius-m); padding: var(--space-3); }
 @media (min-width: 40.01rem) { .fade-card figcaption { max-width: 52%; } .fade-card { padding-bottom: var(--space-3); } }
+
+/* Calendar */
+.times-grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 60rem) { .times-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+.field-label { display: block; font-weight: 600; margin: var(--space-2) 0 0.3rem; }
+.select { width: 100%; max-width: 30rem; padding: 0.75rem 0.9rem; border: 2px solid var(--mist); border-radius: var(--radius-m); background: var(--surface); font: inherit; color: var(--ink); margin-bottom: var(--space-2); }
+.select:focus { outline: 3px solid var(--clear); outline-offset: 1px; }
+.cal-card { background: var(--surface); border: 1px solid var(--mist); border-radius: var(--radius-l); padding: var(--space-3); box-shadow: var(--shadow); }
+.calendar { max-width: 34rem; }
+.cal-card .calendar { max-width: none; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
+.cal-month { font: 600 var(--step-1)/1.2 var(--font-head); margin: 0; }
+.cal-nav { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--mist); background: var(--surface); font-size: 1.4rem; line-height: 1; color: var(--ink); cursor: pointer; }
+span.cal-nav { border-color: transparent; background: none; }
+.cal-nav:hover { border-color: var(--clear); color: var(--clear); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
+.cal-dow { text-align: center; font-size: var(--step--1); color: var(--ink-faded); font-weight: 600; padding-bottom: 0.2rem; }
+.cal-day { aspect-ratio: 1 / 0.9; display: grid; place-content: center; text-align: center; border-radius: var(--radius-s); font: 600 var(--step-0)/1.1 var(--font-body); font-variant-numeric: tabular-nums; border: 2px solid transparent; color: var(--ink-faded); }
+.cal-day small { display: block; font-size: 0.66rem; font-weight: 500; margin-top: 0.1rem; }
+.cal-free { background: var(--clear-tint); color: var(--clear-dark); border-color: var(--clear-tint); cursor: pointer; }
+.cal-free:hover { border-color: var(--clear); }
+.cal-free[aria-pressed="true"] { background: var(--clear); border-color: var(--clear); color: #fff; }
+.cal-full, .cal-closed { color: #b2aaa0; text-decoration: line-through; text-decoration-thickness: 1px; }
+.cal-full small { text-decoration: none; }
+.cal-out { color: #cfc8bf; }
+@media (max-width: 30rem) { .cal-day small { display: none; } }
+.cal-key { display: flex; align-items: center; gap: 0.4rem; margin-top: var(--space-2); }
+.key { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; }
+.key-free { background: var(--clear-tint); border: 1px solid var(--clear); }
+.key-full { background: #ece6de; margin-left: 0.8rem; }
+.slots-day { font-family: var(--font-body); font-size: var(--step-0); font-weight: 600; margin-top: var(--space-3); }
+ul.slots { list-style: none; padding: 0; }
+.slot-link { display: block; text-align: center; padding: 0.6rem 0; border: 2px solid var(--clear); border-radius: var(--radius-s); background: var(--surface); color: var(--clear-dark); font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none; }
+.slot-link:hover { background: var(--clear); color: #fff; }
+
+/* Map */
+.map { border-radius: var(--radius-l); overflow: hidden; border: 1px solid var(--mist); box-shadow: var(--shadow); margin-bottom: var(--space-2); aspect-ratio: 4 / 3; background: var(--sand); }
+.map iframe { width: 100%; height: 100%; border: 0; display: block; }
+.slots-part { font-size: var(--step--1); font-weight: 600; color: var(--ink-faded); text-transform: uppercase; letter-spacing: .06em; margin: var(--space-2) 0 0; }
+.slots-part + .slots { margin-top: 0.5rem; }
+#details-step { scroll-margin-top: 5.5rem; }

@@ -7,7 +7,7 @@
 <section class="section">
   <div class="wrap">
     <h1>Book an appointment</h1>
-    <p class="lede">Three quick steps. You'll get a confirmation email with a calendar invite straight away.</p>
+    <p class="lede">Pick a treatment, choose a free time on the calendar, then add your details. You'll get a confirmation email with a calendar invite straight away.</p>
     <noscript><div class="notice notice-warn"><p>Turn on JavaScript to see available times, or call {{ business.phone }} to book.</p></div></noscript>
 
     {% if form.non_field_errors %}<div class="notice notice-error">{{ form.non_field_errors }}</div>{% endif %}
@@ -25,7 +25,7 @@
               <label class="choice">
                 <input type="radio" name="service" value="{{ s.pk }}"
                        {% if service and service.pk == s.pk %}checked{% endif %}
-                       hx-get="{% url 'bookings:days' %}" hx-target="#day-picker" hx-trigger="change"
+                       hx-get="{% url 'bookings:calendar' %}" hx-target="#day-picker" hx-trigger="change"
                        hx-indicator="#days-loading"
                        data-name="{{ s.name }}"
                        data-price="{% if s.price %}{% if s.price_is_from %}from {% endif %}{{ s.price|gbp }}{% else %}Free{% endif %}"
@@ -46,10 +46,10 @@
 
         <fieldset class="step">
           <legend><span class="n" aria-hidden="true">2</span> Day and time</legend>
-          <p class="loading-hint" id="days-loading">Loading available days…</p>
+          <p class="loading-hint" id="days-loading">Loading the calendar…</p>
           <div id="day-picker">
             {% if service %}
-              {% include "bookings/partials/days.html" %}
+              {% include "bookings/partials/calendar.html" with mode="form" selected=selected_start %}
             {% else %}
               <p class="muted">Choose a treatment to see available times.</p>
             {% endif %}
@@ -57,8 +57,9 @@
           {{ form.start.errors }}
         </fieldset>
 
-        <fieldset class="step">
+        <fieldset class="step" id="details-step" {% if not selected_start and not form.errors %}hidden{% endif %}>
           <legend><span class="n" aria-hidden="true">3</span> Your details</legend>
+          <p class="muted" id="details-for">{% if selected_label %}For {{ selected_label }}. {% endif %}We only need these to confirm your booking and send your reminder.</p>
           <div class="field-row">
             {% include "bookings/partials/field.html" with field=form.first_name %}
             {% include "bookings/partials/field.html" with field=form.last_name %}
@@ -82,7 +83,7 @@
         <h2 id="summary-title">Your booking</h2>
         <dl>
           <dt>Treatment</dt><dd id="sum-service">{% if service %}{{ service.name }}{% else %}Not chosen{% endif %}</dd>
-          <dt>Time</dt><dd id="sum-time">Not chosen</dd>
+          <dt>Time</dt><dd id="sum-time">{% if selected_label %}{{ selected_label }}{% else %}Not chosen{% endif %}</dd>
           <dt>Length</dt><dd id="sum-duration">{% if service %}{{ service.duration_minutes|minutes }}{% else %}–{% endif %}</dd>
           <dt>Price</dt><dd id="sum-price">{% if service %}{% if service.price %}{{ service.price|gbp }}{% else %}Free{% endif %}{% else %}–{% endif %}</dd>
           <dt>Deposit</dt><dd id="sum-deposit">{% if service and service.deposit %}{{ service.deposit|gbp }}{% else %}–{% endif %}</dd>

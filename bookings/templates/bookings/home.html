@@ -12,7 +12,7 @@
       <p class="lede">Start with a free 30-minute consultation and patch test. You'll leave with a plan, a price and your first session booked, if you want it.</p>
       <div class="btn-row">
         <a class="btn btn-large" href="{% url 'bookings:book' %}?service={% if consultation %}{{ consultation.slug }}{% else %}consultation{% endif %}">Book free consultation</a>
-        <a class="btn btn-quiet btn-large" href="#estimate">Price my tattoo</a>
+        <a class="btn btn-quiet btn-large" href="#times">See free times</a>
       </div>
       <ul class="ticks">
         <li>No payment needed to book a consultation</li>
@@ -77,7 +77,35 @@
   </div>
 </section>
 
-<section class="section" id="treatments">
+{% if cal %}
+<section class="section" id="times">
+  <div class="wrap times-grid">
+    <div>
+      <p class="eyebrow">Book online</p>
+      <h2>Pick a free time</h2>
+      <p class="lede">Choose a treatment, tap a highlighted day and pick a time. You'll add your details on the next screen to confirm.</p>
+      <label class="field-label" for="home-service">Treatment</label>
+      <select id="home-service" class="select" name="service"
+              hx-get="{% url 'bookings:calendar' %}?mode=link" hx-target="#home-cal" hx-trigger="change" hx-indicator="#home-cal-loading">
+        {% for group in groups %}
+        <optgroup label="{{ group.label }}">
+          {% for s in group.services %}
+          <option value="{{ s.pk }}" {% if consultation and s.pk == consultation.pk %}selected{% endif %}>{{ s.name }}{% if s.price %} ({% if s.price_is_from %}from {% endif %}{{ s.price|gbp }}){% else %} (free){% endif %}</option>
+          {% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+      <p class="small muted">New to us? Start with the free consultation. You need a patch test at least 48 hours before your first session.</p>
+      <p class="loading-hint" id="home-cal-loading">Loading the calendar…</p>
+    </div>
+    <div class="cal-card" id="home-cal">
+      {% include "bookings/partials/calendar.html" with service=consultation mode="link" selected="" %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-tint" id="treatments">
   <div class="wrap">
     <p class="eyebrow">Treatments</p>
     <h2>What would you like to treat?</h2>
@@ -122,7 +150,7 @@
 </section>
 
 {% if tattoo_sizes %}
-<section class="section section-tint" id="estimate">
+<section class="section" id="estimate">
   <div class="wrap">
     <p class="eyebrow">Tattoo price guide</p>
     <h2>How big is your tattoo?</h2>
@@ -204,7 +232,10 @@
     <div>
       <h2>Find us</h2>
       <p>{{ business.address }}</p>
-      <p><a href="https://www.google.com/maps/search/?api=1&query={{ business.address|urlencode }}">Open in Google Maps</a></p>
+      <div class="map">
+        <iframe title="Map showing {{ business.name }} at {{ business.address }}" src="https://www.google.com/maps?q={{ business.address|urlencode }}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+      <p><a href="https://www.google.com/maps/dir/?api=1&destination={{ business.address|urlencode }}">Get directions</a></p>
       <p><a href="tel:{{ business.phone|cut:' ' }}">{{ business.phone }}</a>{% if business.whatsapp %} · <a href="https://wa.me/{{ business.whatsapp }}">WhatsApp</a>{% endif %}</p>
     </div>
   </div>
