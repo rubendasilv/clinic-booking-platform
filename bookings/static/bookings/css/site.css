@@ -351,6 +351,19 @@ fieldset.step { border: 0; padding: 0; margin: 0 0 var(--space-4); min-width: 0;
 .consult-callout { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--mist); border-left: 6px solid var(--clear); border-radius: var(--radius-m); padding: var(--space-3); margin: var(--space-3) 0; box-shadow: var(--shadow); }
 .consult-callout p { margin: 0; }
 
+/* Hero quick-book card */
+.quick-card { background: var(--surface); border: 1px solid var(--mist); border-radius: var(--radius-l); padding: var(--space-3); box-shadow: var(--shadow); }
+.quick-title { font: 700 var(--step-1)/1.2 var(--font-head); margin-bottom: var(--space-1); }
+.quick-list { list-style: none; padding: 0; margin: 0; }
+.quick-list a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 0.25rem; border-bottom: 1px solid var(--mist); color: var(--ink); text-decoration: none; font-weight: 600; }
+.quick-list a:hover { color: var(--clear); }
+.quick-kind { display: block; font-size: var(--step--1); font-weight: 400; color: var(--ink-faded); }
+.quick-price { font-weight: 700; white-space: nowrap; }
+.quick-note { font-size: var(--step--1); color: var(--ink-faded); margin: var(--space-2) 0 0; }
+@media (min-width: 40.01rem) { .quick-card { padding-bottom: var(--space-5); } }
+.price-head { margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.8rem; }
+.price-head span { font: 400 var(--step--1)/1.4 var(--font-body); color: var(--ink-faded); letter-spacing: 0; }
+
 /* Mobile sticky booking bar */
 .sticky-book { display: none; }
 @media (max-width: 48rem) {

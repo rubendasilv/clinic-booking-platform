@@ -107,7 +107,7 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 # Caddy tells browsers to cache /static/ for 7 days. Bump this whenever CSS or JS changes
 # so visitors get the new files straight away instead of a week-old copy.
-ASSET_VERSION = env("ASSET_VERSION", "2026-11-30")
+ASSET_VERSION = env("ASSET_VERSION", "2026-11-30b")
 
 # --- Email ---
 EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
@@ -145,7 +145,7 @@ STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET")
 # --- Business rules and details shown on the site ---
 BUSINESS = {
     "name": env("BUSINESS_NAME", "Clearline Laser Studio"),
-    "tagline": "Laser tattoo removal and laser hair removal in London",
+    "tagline": "Laser hair removal and laser tattoo removal in London",
     "address": env("BUSINESS_ADDRESS", "Unit 4, 12 Example Street, London E1 0AA"),
     "phone": env("BUSINESS_PHONE", "020 0000 0000"),
     "email": env("BUSINESS_EMAIL", "hello@example.com"),
