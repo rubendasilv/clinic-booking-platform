@@ -3,8 +3,18 @@
 {% block content %}
 <section class="section">
   <div class="wrap">
+    <p class="eyebrow">Prices</p>
     <h1>Treatments and prices</h1>
-    <p class="lede">All prices are per session. Your first visit is a free consultation and patch test.</p>
+    <p class="lede">All prices are per session, with no hidden extras. Your first visit is a free consultation and patch test.</p>
+
+    <div class="consult-callout">
+      <div>
+        <h2 class="h3" style="font-size: var(--step-1); margin-bottom: .3rem">First time with us?</h2>
+        <p>Book the free consultation first. You'll need a patch test at least 48 hours before your first session.</p>
+      </div>
+      <a class="btn" href="{% url 'bookings:book' %}?service=consultation">Book free consultation</a>
+    </div>
+
     <div class="notice">
       <p>A deposit secures each appointment and comes off the price on the day. It's refunded if you cancel at least {{ rules.cancellation_window_hours }} hours before.</p>
     </div>

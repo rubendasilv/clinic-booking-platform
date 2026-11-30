@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% load static booking_tags %}
 {% block title %}Book an appointment | {{ business.name }}{% endblock %}
+{% block body_class %}page-book{% endblock %}
+{% block closing_cta %}{% endblock %}
 {% block content %}
 <section class="section">
   <div class="wrap">
     <h1>Book an appointment</h1>
-    <p class="lede">Choose a treatment, pick a time, and you'll get a confirmation email with a calendar invite.</p>
+    <p class="lede">Three quick steps. You'll get a confirmation email with a calendar invite straight away.</p>
     <noscript><div class="notice notice-warn"><p>Turn on JavaScript to see available times, or call {{ business.phone }} to book.</p></div></noscript>
 
     {% if form.non_field_errors %}<div class="notice notice-error">{{ form.non_field_errors }}</div>{% endif %}
@@ -86,7 +88,11 @@
           <dt>Deposit</dt><dd id="sum-deposit">{% if service and service.deposit %}{{ service.deposit|gbp }}{% else %}–{% endif %}</dd>
         </dl>
         <button type="submit" class="btn">Confirm booking</button>
-        <p class="small muted" style="margin-top: var(--space-2)">You can change or cancel using the link in your confirmation email.</p>
+        <ul class="ticks small" style="margin-top: var(--space-2)">
+          <li>Consultations are free, no card needed</li>
+          <li>Deposits come off your treatment price</li>
+          <li>Change or cancel from your confirmation email</li>
+        </ul>
       </aside>
     </form>
   </div>

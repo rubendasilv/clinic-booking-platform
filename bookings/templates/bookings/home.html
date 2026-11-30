@@ -1,60 +1,192 @@
 {% extends "base.html" %}
 {% load booking_tags %}
 {% block title %}{{ business.name }}: laser tattoo removal and hair removal in London{% endblock %}
+{% block body_class %}page-home{% endblock %}
 {% block content %}
+
 <section class="hero">
-  <div class="wrap">
-    <h1>Every session, the ink gets a little lighter.</h1>
-    <p class="lede">Laser tattoo removal and laser hair removal in London. Start with a free consultation and patch test, then book each session online.</p>
-    <div class="btn-row">
-      {% if consultation %}
-      <a class="btn" href="{% url 'bookings:book' %}?service={{ consultation.slug }}">Book a free consultation</a>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Laser tattoo removal · Laser hair removal · London</p>
+      <h1>Every session, the ink gets a little <em>lighter</em>.</h1>
+      <p class="lede">Start with a free 30-minute consultation and patch test. You'll leave with a plan, a price and your first session booked, if you want it.</p>
+      <div class="btn-row">
+        <a class="btn btn-large" href="{% url 'bookings:book' %}?service={% if consultation %}{{ consultation.slug }}{% else %}consultation{% endif %}">Book free consultation</a>
+        <a class="btn btn-quiet btn-large" href="#estimate">Price my tattoo</a>
+      </div>
+      <ul class="ticks">
+        <li>No payment needed to book a consultation</li>
+        <li>Deposits come off your treatment price</li>
+        <li>Change or cancel online up to {{ rules.cancellation_window_hours }} hours before</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+      <figure class="fade-card">
+        <svg viewBox="0 0 400 300" role="img" aria-labelledby="fade-title">
+          <title id="fade-title">Illustration: the same tattoo getting lighter across four sessions</title>
+          <defs>
+            <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ecd3bd"/><stop offset="1" stop-color="#d9b597"/>
+            </linearGradient>
+          </defs>
+          {% for col in "0123" %}
+          <g transform="translate({% cycle 10 105 200 295 %} 18)">
+            <rect x="8" width="79" height="232" rx="14" fill="url(#skin)"/>
+            <g opacity="{% cycle 1 0.62 0.3 0.08 %}" fill="none" stroke="#1d2433" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M47 50 l10 22 24 3 -18 16 5 24 -21 -12 -21 12 5 -24 -18 -16 24 -3z"/>
+              <path d="M20 160 C 34 140, 48 140, 50 160 S 66 182, 76 160"/>
+              <path d="M24 192 h48"/>
+            </g>
+          </g>
+          {% endfor %}
+          <g class="fade-labels" font-size="13" fill="#5b6472">
+            <text x="57" y="276" text-anchor="middle">Session 1</text>
+            <text x="152" y="276" text-anchor="middle">Session 3</text>
+            <text x="247" y="276" text-anchor="middle">Session 5</text>
+            <text x="342" y="276" text-anchor="middle">Final</text>
+          </g>
+        </svg>
+        <figcaption>Illustration only. Real results vary and we'll talk through yours at the consultation.</figcaption>
+      </figure>
+
+      {% if next_slot %}
+      <a class="next-slot" href="{% url 'bookings:book' %}?service={{ consultation.slug }}">
+        <span class="next-slot-label">Next free consultation</span>
+        <span class="next-slot-time">{{ next_slot|date:"l j M" }}, {{ next_slot|time:"H:i" }}</span>
+        <span class="next-slot-go">Choose a time →</span>
+      </a>
       {% endif %}
-      <a class="btn btn-quiet" href="{% url 'bookings:services' %}">See prices</a>
     </div>
   </div>
-  <svg class="ink-line" viewBox="0 0 1200 140" preserveAspectRatio="none" role="img" aria-label="A line of tattoo ink that fades from dark to clear, left to right">
-    <defs>
-      <linearGradient id="fade" x1="0" x2="1">
-        <stop offset="0" stop-color="#14213d"/>
-        <stop offset="0.35" stop-color="#14213d" stop-opacity="0.75"/>
-        <stop offset="0.7" stop-color="#14213d" stop-opacity="0.25"/>
-        <stop offset="1" stop-color="#14213d" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    <path d="M-10 92 C 120 20, 220 20, 300 70 S 470 130, 560 72 S 740 10, 840 64 S 1020 120, 1210 48"/>
-    <text x="40" y="132">First session</text>
-    <text x="1060" y="132">Last session</text>
-  </svg>
 </section>
+
+<section class="trust" aria-label="Why book with us">
+  <div class="wrap">
+    <ul class="trust-list">
+      {% if business.review_rating and business.review_count %}
+      <li><strong>{{ business.review_rating }} ★</strong> <a href="{{ business.reviews_url }}">from {{ business.review_count }} Google reviews</a></li>
+      {% endif %}
+      {% if business.practitioner %}<li><strong>Your practitioner</strong> {{ business.practitioner }}</li>{% endif %}
+      {% if business.laser %}<li><strong>Technology</strong> {{ business.laser }}</li>{% endif %}
+      {% if business.insured_with %}<li><strong>Insured</strong> {{ business.insured_with }}</li>{% endif %}
+      {% if business.licence %}<li><strong>Licensed</strong> {{ business.licence }}</li>{% endif %}
+      <li><strong>Patch test first</strong> Every client, before any treatment</li>
+      <li><strong>Reminders</strong> Email confirmation and a reminder the day before</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="treatments">
+  <div class="wrap">
+    <p class="eyebrow">Treatments</p>
+    <h2>What would you like to treat?</h2>
+    <div class="treat-grid">
+      <article class="treat-card treat-tattoo">
+        <div class="treat-top">
+          <h3>Laser tattoo removal</h3>
+          {% if tattoo_from %}<p class="treat-from">from <strong>{{ tattoo_from|gbp }}</strong> a session</p>{% endif %}
+        </div>
+        <p>Fade a tattoo completely, or lighten it enough for a cover-up.{% if tattoo_other %} We also fade cosmetic tattoos such as microblading and powder brows.{% endif %}</p>
+        <dl class="facts">
+          <div><dt>Session length</dt><dd>15 to 45 min</dd></div>
+          <div><dt>Time between sessions</dt><dd>6 to 8 weeks</dd></div>
+          <div><dt>Sessions needed</dt><dd>Estimated at consultation</dd></div>
+        </dl>
+        <div class="btn-row">
+          <a class="btn" href="#estimate">See price by size</a>
+          <a class="text-link" href="{% url 'bookings:services' %}#tattoo">Full price list</a>
+        </div>
+      </article>
+
+      <article class="treat-card treat-hair">
+        <div class="treat-top">
+          <h3>Laser hair removal</h3>
+          {% if hair_from %}<p class="treat-from">from <strong>{{ hair_from|gbp }}</strong> a session</p>{% endif %}
+        </div>
+        <p>Long-term reduction for face and body. Most people need a course of 6 to 8 sessions for the best result.</p>
+        {% if hair %}
+        <ul class="chips" aria-label="Areas and prices per session">
+          {% for s in hair %}
+          <li><a href="{% url 'bookings:book' %}?service={{ s.slug }}">{{ s.name|cut:"Hair removal: "|capfirst }} <span>{{ s.price|gbp }}</span></a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        <div class="btn-row">
+          <a class="btn" href="{% url 'bookings:book' %}?service={% if consultation %}{{ consultation.slug }}{% else %}consultation{% endif %}">Book free patch test</a>
+          <a class="text-link" href="{% url 'bookings:services' %}#hair">Full price list</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+{% if tattoo_sizes %}
+<section class="section section-tint" id="estimate">
+  <div class="wrap">
+    <p class="eyebrow">Tattoo price guide</p>
+    <h2>How big is your tattoo?</h2>
+    <p class="lede">Pick the closest size to see the price per session. Not sure? Send a photo at your free consultation and we'll measure it.</p>
+    <ul class="size-grid">
+      {% for s in tattoo_sizes %}
+      <li>
+        <a class="size-card" href="{% url 'bookings:book' %}?service={{ s.slug }}">
+          <span class="size-swatch size-{{ forloop.counter }}" aria-hidden="true"></span>
+          <span class="size-name">{{ s.name|cut:"Tattoo removal: "|capfirst }}</span>
+          <span class="size-desc">{{ s.summary }}</span>
+          <span class="size-price">{% if s.price_is_from %}from {% endif %}{{ s.price|gbp }}<small> / session</small></span>
+          <span class="size-go">Book this size →</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="small muted">First visit? You need a patch test at least 48 hours before your first session. <a href="{% url 'bookings:book' %}?service={% if consultation %}{{ consultation.slug }}{% else %}consultation{% endif %}">Book it free</a>.</p>
+  </div>
+</section>
+{% endif %}
 
 <section class="section">
   <div class="wrap">
-    <h2>How it works</h2>
+    <p class="eyebrow">How it works</p>
+    <h2>Three steps, all booked online</h2>
     <ol class="steps">
       <li>
-        <h3>Consultation and patch test</h3>
-        <p>We look at your tattoo or skin and hair type, explain how many sessions you might need, and test a small area. It's free and takes 30 minutes.</p>
+        <h3>Free consultation and patch test</h3>
+        <p>30 minutes. We look at your tattoo or skin and hair type, estimate how many sessions you'll need, give you a price, and test a small area.</p>
       </li>
       <li>
         <h3>Treatment sessions</h3>
-        <p>Sessions are spaced 6 to 8 weeks apart for tattoos and 4 to 6 weeks for hair removal, so your skin can recover. Book each one online.</p>
+        <p>Spaced 6 to 8 weeks apart for tattoos and 4 to 6 weeks for hair, so your skin can recover. Book each one online and get a reminder the day before.</p>
       </li>
       <li>
         <h3>Aftercare</h3>
-        <p>Keep the area clean, moisturised and out of the sun. We'll email you aftercare instructions and a reminder the day before each visit.</p>
+        <p>Clear written instructions by email after every visit. Keep the area clean, moisturised and out of the sun, and message us if anything worries you.</p>
       </li>
     </ol>
+    <p><a class="btn" href="{% url 'bookings:book' %}?service={% if consultation %}{{ consultation.slug }}{% else %}consultation{% endif %}">Start with step 1, it's free</a></p>
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <h2>Prices</h2>
-    <p class="muted">Prices are per session. A deposit secures your appointment and comes off the final price.</p>
-    {% for group in groups %}
-      {% include "bookings/partials/price_table.html" %}
-    {% endfor %}
+<section class="section section-tint">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Results</p>
+      <h2>See real progress before you book</h2>
+      <p>We post client progress, with permission, session by session on Instagram and TikTok, so you can see how tattoos fade over a full course, not just the best final photo.</p>
+      <div class="btn-row">
+        <a class="btn btn-quiet" href="{{ business.instagram }}">Results on Instagram</a>
+        <a class="text-link" href="{{ business.tiktok }}">Watch on TikTok</a>
+      </div>
+    </div>
+    <div class="honest">
+      <h3>What to expect, honestly</h3>
+      <ul>
+        <li>Black and dark blue ink usually fades fastest. Some colours take longer.</li>
+        <li>Older and amateur tattoos often need fewer sessions than new professional ones.</li>
+        <li>Most people feel a sharp snapping. Sessions are short and we use cooling.</li>
+        <li>We'll tell you at the consultation if we don't think laser is right for you.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -73,24 +205,33 @@
       <h2>Find us</h2>
       <p>{{ business.address }}</p>
       <p><a href="https://www.google.com/maps/search/?api=1&query={{ business.address|urlencode }}">Open in Google Maps</a></p>
+      <p><a href="tel:{{ business.phone|cut:' ' }}">{{ business.phone }}</a>{% if business.whatsapp %} · <a href="https://wa.me/{{ business.whatsapp }}">WhatsApp</a>{% endif %}</p>
     </div>
   </div>
 </section>
 
-<section class="section faq">
+<section class="section faq" id="faq">
   <div class="wrap">
-    <h2>Questions</h2>
+    <h2>Questions people ask before booking</h2>
     <details>
       <summary>How many sessions will I need?</summary>
-      <p>It depends on the size, age and colours of the tattoo, and your skin. Most tattoos take several sessions. We'll give you an estimate at your consultation.</p>
+      <p>It depends on the size, age and colours of the tattoo, and your skin. Most tattoos take several sessions. We'll give you an estimate and a total price at your consultation.</p>
+    </details>
+    <details>
+      <summary>How much will it cost in total?</summary>
+      <p>Tattoo removal is priced per session by size, from {% if tattoo_from %}{{ tattoo_from|gbp }}{% else %}our price list{% endif %}. After your consultation you'll have a session estimate, so you can work out the total before you commit. Courses can be bought at a discount.</p>
     </details>
     <details>
       <summary>Does it hurt?</summary>
       <p>Most people describe it as a sharp snapping feeling. Sessions are short, and we use cooling to keep you comfortable.</p>
     </details>
     <details>
+      <summary>Is it suitable for my skin tone?</summary>
+      <p>Laser settings depend on your skin type. That's what the patch test is for: it shows how your skin reacts before we treat a larger area. We'll be honest if we don't think it's suitable.</p>
+    </details>
+    <details>
       <summary>Why do I need a patch test?</summary>
-      <p>It shows how your skin reacts to the laser before we treat a larger area. You need one before your first treatment, at least 48 hours before.</p>
+      <p>It shows how your skin reacts to the laser before we treat a larger area. You need one at least 48 hours before your first treatment, and it's free.</p>
     </details>
     <details>
       <summary>Can I change or cancel my booking?</summary>

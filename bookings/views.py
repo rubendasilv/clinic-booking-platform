@@ -33,15 +33,42 @@ def _grouped_services():
 # --- Public pages ---
 
 
+def _from_price(services):
+    prices = [s.price for s in services if s.price]
+    return min(prices) if prices else None
+
+
+def _next_free_slot(service):
+    """Earliest bookable start time for a service in the next two weeks, or None."""
+    if service is None:
+        return None
+    for day, count, _is_open in upcoming_days(service, count=14):
+        if count:
+            slots = available_slots(service, day)
+            if slots:
+                return slots[0]
+    return None
+
+
 def home(request):
+    groups = _grouped_services()
+    by_key = {g["key"]: g["services"] for g in groups}
+    tattoo = by_key.get(Service.Category.TATTOO, [])
+    hair = by_key.get(Service.Category.HAIR, [])
+    consultation = Service.objects.filter(
+        is_active=True, category=Service.Category.CONSULTATION
+    ).first()
     return render(
         request,
         "bookings/home.html",
         {
-            "groups": _grouped_services(),
-            "consultation": Service.objects.filter(
-                is_active=True, category=Service.Category.CONSULTATION
-            ).first(),
+            "consultation": consultation,
+            "next_slot": _next_free_slot(consultation),
+            "tattoo_sizes": [s for s in tattoo if s.slug.startswith("tattoo-")],
+            "tattoo_other": [s for s in tattoo if not s.slug.startswith("tattoo-")],
+            "tattoo_from": _from_price(tattoo),
+            "hair": hair,
+            "hair_from": _from_price(hair),
             "hours": OpeningHours.objects.all(),
         },
     )
