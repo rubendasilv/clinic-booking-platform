@@ -11,7 +11,7 @@
   <link rel="icon" href="{% static 'bookings/favicon.svg' %}" type="image/svg+xml">
   <link rel="preload" href="{% static 'bookings/fonts/bricolage-grotesque-latin-700-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'bookings/fonts/bricolage-grotesque-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'bookings/css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'bookings/css/site.css' %}?v={{ asset_version }}">
   <script src="{% static 'bookings/js/htmx.min.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>

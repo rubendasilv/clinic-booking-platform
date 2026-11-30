@@ -99,4 +99,4 @@
   </div>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{% static 'bookings/js/booking.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'bookings/js/booking.js' %}?v={{ asset_version }}" defer></script>{% endblock %}

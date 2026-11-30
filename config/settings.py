@@ -105,6 +105,9 @@ USE_TZ = True
 # --- Static files (Nginx serves STATIC_ROOT in production) ---
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Caddy tells browsers to cache /static/ for 7 days. Bump this whenever CSS or JS changes
+# so visitors get the new files straight away instead of a week-old copy.
+ASSET_VERSION = env("ASSET_VERSION", "2026-11-30")
 
 # --- Email ---
 EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
